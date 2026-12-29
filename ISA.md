@@ -4,11 +4,14 @@ slug: 20260528-releases-auto-update
 project: feedback-tool
 effort: E3
 effort_source: classifier
-phase: complete
+phase: learn
 progress: 36/37
 mode: interactive
 started: 2026-05-28T00:00:00Z
 updated: 2026-05-28T00:00:00Z
+iteration: 2
+resumed_at: 2026-12-29T17:58:05.054Z
+resumed_from_phase: complete
 ---
 
 ## Problem
@@ -118,6 +121,10 @@ Add a `/api/version` endpoint that returns the current Git Glass version and the
 | ISC-35 | code | absence of token/key in version API response shape | absent | Read |
 | ISC-36 | code | grep `autoUpdate: false` save path does not coerce to true | present | Read |
 | ISC-37 | manual | `git stash` then run manual update with uncommitted changes — git pull --ff-only exits non-0 | expected behavior | Bash |
+| NB-1 | code | `bun test tests/bind.test.ts -t "loopback"` | pass | Bash |
+| NB-2 | code | `bun test tests/bind.test.ts -t "opts in\|env wins"` | pass | Bash |
+| NB-3 | code | `bun test tests/bind.test.ts -t "junk"` | pass | Bash |
+| NB-4 | file | grep `127.0.0.1` by default and `bindHost: "0.0.0.0"` opt-in in README.md § Security | present | Grep |
 
 ## Features
 
@@ -193,4 +200,12 @@ Ideal state: Git Glass listens only on loopback unless its owner deliberately op
 - [x] NB-3: Anti: an unknown env or config value never opens the LAN. Evidence: tests/bind.test.ts "junk env or config never opens the LAN".
 - [x] NB-4: README § Security states the loopback default and the opt-in. Evidence: README.md.
 
-Decision 2026-12-29: the LAN default added in dd5e51e (2026-07-14) reverses to loopback on Adam's yes. Anyone using Glass from another device sets `bindHost: "0.0.0.0"`.
+## Decisions
+
+| date | asked | cause | decided |
+|------|-------|-------|---------|
+| 2026-12-29 | Adam: fix the Achilles entry ACH-0013 (vulnerable hono and zod) and make loopback the default bind | dd5e51e (2026-07-14) defaulted the bind to `0.0.0.0` (LAN, no login) while README § Security said `127.0.0.1` only, so the zod memory bug and the push, issue and self-update endpoints were open to the LAN | Loopback is the default, and LAN is opt-in with `bindHost: "0.0.0.0"` or `BIND_HOST` (NB-1 to NB-4, PR #41). hono goes to 4.13.13 in both the lockfile (#36) and the tracked `node_modules` (#41), since updates are a plain `git pull` with no install step. zod 3 is accepted until a zod 4 migration. |
+
+## Decisions
+
+- D-auto-2026-12-29T17:58:05.054Z: Auto-resumed from complete to learn at 2026-12-29T17:58:05.054Z — iteration 2
