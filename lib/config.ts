@@ -10,12 +10,19 @@ export type AiProvider = typeof AI_PROVIDERS[number];
 export const BIND_HOSTS = ["127.0.0.1", "0.0.0.0"] as const;
 export type BindHost = (typeof BIND_HOSTS)[number];
 
+/** Where to listen: BIND_HOST env wins, then config; anything else is loopback. LAN is opt-in only. */
+export function resolveBindHost(env: string | undefined, configured: unknown): BindHost {
+  const e = env?.trim();
+  if (e === "127.0.0.1" || e === "0.0.0.0") return e;
+  return configured === "0.0.0.0" ? "0.0.0.0" : "127.0.0.1";
+}
+
 export const ConfigSchema = z.object({
   scanPaths: z.array(z.string().min(1)).default([]),
   scanDepth: z.number().int().min(1).max(10).default(3),
   port: z.number().int().default(7777),
-  /** `0.0.0.0` exposes Glass on the LAN; `127.0.0.1` is loopback-only. */
-  bindHost: z.enum(BIND_HOSTS).default("0.0.0.0"),
+  /** `127.0.0.1` (default) is loopback-only; `0.0.0.0` exposes Glass on the LAN with no login, so it is opt-in. */
+  bindHost: z.enum(BIND_HOSTS).default("127.0.0.1"),
   ai: z
     .object({
       provider: z.enum(AI_PROVIDERS).default("github-copilot"),
@@ -136,7 +143,7 @@ export function redactConfig(config: ConfigUpdate): RedactedConfig {
     scanPaths: config.scanPaths ?? [],
     scanDepth: config.scanDepth ?? 3,
     port: config.port ?? 7777,
-    bindHost: config.bindHost === "127.0.0.1" ? "127.0.0.1" : "0.0.0.0",
+    bindHost: resolveBindHost(undefined, config.bindHost),
     ai: {
       provider: config.ai?.provider ?? "github-copilot",
       model: config.ai?.model,

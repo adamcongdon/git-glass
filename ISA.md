@@ -183,3 +183,14 @@ Ideal state: opening the Inbox shows every open merge request and issue across t
 - [x] IB-5: Per-repo health (open, stuck, oldest, bot) and one failing repo never blanks the board. Evidence: tests/board.test.ts repoHealth, assembleBoard.
 - [x] IB-6: Inbox shows four modes (Board default, Merge order, Notifications, Mine) at desktop and 390px with no horizontal scroll. Evidence: Playwright (Chromium) on the local server, 4 modes, Board default, scrollWidth 390 at 390 on Board and Merge order, zero console errors.
 - [x] IB-7: Ready MRs in Merge order open the existing confirm-merge flow. Evidence: Playwright with a mocked ready MR, Merge opens the confirm modal with the live status line.
+
+## Network bind default (ACH-0013)
+
+Ideal state: Git Glass listens only on loopback unless its owner deliberately opens it to the LAN, because the LAN bind has no login and exposes push, issue and self-update endpoints. The README and the code say the same thing.
+
+- [x] NB-1: With no `BIND_HOST` and no `bindHost` in config, the server binds `127.0.0.1`. Evidence: tests/bind.test.ts "default is loopback", "schema default is loopback".
+- [x] NB-2: `bindHost: "0.0.0.0"` in config or `BIND_HOST=0.0.0.0` opens the LAN, and env wins over config. Evidence: tests/bind.test.ts "LAN only when config opts in", "env wins over config".
+- [x] NB-3: Anti: an unknown env or config value never opens the LAN. Evidence: tests/bind.test.ts "junk env or config never opens the LAN".
+- [x] NB-4: README § Security states the loopback default and the opt-in. Evidence: README.md.
+
+Decision 2026-12-29: the LAN default added in dd5e51e (2026-07-14) reverses to loopback on Adam's yes. Anyone using Glass from another device sets `bindHost: "0.0.0.0"`.
