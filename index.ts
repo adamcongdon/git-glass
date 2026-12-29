@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { z } from "zod";
 import { join, resolve as resolvePath } from "path";
 import { readFile } from "fs/promises";
-import { readConfig, writeConfig, redactConfig, type Config } from "./lib/config";
+import { readConfig, writeConfig, redactConfig, resolveBindHost, type Config } from "./lib/config";
 import { getVersionInfo, performSelfUpdate, getHeadCommit, isRestartNeeded } from "./lib/version";
 import { scanRepos, parseRemoteUrl } from "./lib/scanner";
 import { triageFeedback, type AiConfig, VALID_PRIORITIES, VALID_COMPONENTS, VALID_EFFORTS } from "./lib/triage";
@@ -1401,13 +1401,7 @@ if (import.meta.main) {
   const config = await readConfig();
   const PORT = config.port ?? 7777;
   // Env wins for ops overrides: BIND_HOST=127.0.0.1 or 0.0.0.0
-  const envBind = process.env.BIND_HOST?.trim();
-  const BIND_HOST: BindHost =
-    envBind === "127.0.0.1" || envBind === "0.0.0.0"
-      ? envBind
-      : config.bindHost === "127.0.0.1"
-        ? "127.0.0.1"
-        : "0.0.0.0";
+  const BIND_HOST: BindHost = resolveBindHost(process.env.BIND_HOST, config.bindHost);
 
   // Startup auto-update: if enabled and a newer release is available, pull and restart.
   // We exit the process on a successful pull and rely on launchd KeepAlive=true to bring

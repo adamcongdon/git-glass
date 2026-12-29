@@ -155,7 +155,7 @@ No build step. `public/app.html` is hand-written HTML with inline scripts. Bump 
 
 ## Security
 
-- Binds to `127.0.0.1` only.
+- Binds to `127.0.0.1` by default. LAN access (`0.0.0.0`) has no login, so it is opt-in: set `bindHost: "0.0.0.0"` in config or `BIND_HOST=0.0.0.0`.
 - Every mutating endpoint checks `Origin`/`Referer` (CSRF guard).
 - All path inputs go through `validateRepoPath()` — realpath + scanPaths containment + rejects `..`.
 - `GET /api/config` returns a redacted view: GitLab tokens and AI API keys are stripped; only host lists and a `hasKey` boolean are exposed.
